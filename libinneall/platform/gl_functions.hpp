@@ -30,6 +30,7 @@
     apply(PFNGLCLEARCOLORPROC, glClearColor) \
     apply(PFNGLCLEARPROC, glClear) \
     apply(PFNGLENABLEPROC, glEnable) \
+    apply(PFNGLDISABLEPROC, glDisable) \
     apply(PFNGLDRAWELEMENTSPROC, glDrawElements) \
     apply(PFNGLPOLYGONMODEPROC, glPolygonMode) \
     apply(PFNGLDRAWARRAYSPROC, glDrawArrays) \
@@ -54,6 +55,7 @@
     apply(PFNGLDELETEBUFFERSPROC, glDeleteBuffers) \
     apply(PFNGLUSEPROGRAMPROC, glUseProgram) \
     apply(PFNGLDELETETEXTURESPROC, glDeleteTextures) \
+    apply(PFNGLBLENDFUNCPROC, glBlendFunc) \
     apply(PFNGLDEBUGMESSAGECALLBACKPROC, glDebugMessageCallback) \
     apply(PFNGLDEBUGMESSAGECONTROLPROC, glDebugMessageControl)
 // clang-format on

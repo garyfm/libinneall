@@ -3,12 +3,25 @@
 #include <libinneall/base/span.hpp>
 #include <libinneall/light.hpp>
 #include <libinneall/math/matrix4.hpp>
+#include <libinneall/math/vector2.hpp>
 #include <libinneall/math/vector3.hpp>
 #include <libinneall/renderer/cubemap.hpp>
 #include <libinneall/renderer/model.hpp>
 #include <libinneall/renderer/shader_program.hpp>
 
 namespace inl {
+
+// TODO: This should live somewhere else
+struct FontDescriptor {
+    float atlas_width;
+    float atlas_height;
+    size_t atlas_rows;
+    size_t atlas_cols;
+
+    float glyph_border;
+    float glyph_width;
+    float glyph_height;
+};
 
 struct RenderView {
     Matrix4 view;
@@ -34,6 +47,10 @@ public:
     void render(Model& model);
     void set_debug_shader(ShaderProgram& shader) { m_debug_shader = &shader; };
     void set_skybox_shader(ShaderProgram& shader) { m_skybox_shader = &shader; };
+    void set_text_shader(ShaderProgram& shader) { m_text_shader = &shader; };
+
+    // TODO: All of these function should live outside the render and take a rendere as an input
+    void draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, char glyph);
     void draw_debug_mesh(Mesh& mesh, const Matrix4& model_matrix, const Vector3& color);
     void draw_debug_triangle(const Matrix4& model_matrix, const Vector3& color);
     void draw_debug_quad(const Matrix4& model_matrix, const Vector3& color);
@@ -49,6 +66,7 @@ private:
 
     ShaderProgram* m_debug_shader { nullptr };
     ShaderProgram* m_skybox_shader { nullptr };
+    ShaderProgram* m_text_shader { nullptr };
     GlBuffer m_ubo_render_view {};
 };
 

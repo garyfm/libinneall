@@ -9,6 +9,7 @@ namespace inl {
 
 Vector3 scale(Vector3 const& vector, Vector3 const& factors);
 Vector3 scale(Vector3 const& vector, float factor);
+// TODO: These copy a 16 byte array on return. Fix this
 Matrix4 scale(Matrix4 const& matrix, Vector3 const& factors);
 Matrix4 scale(Matrix4 const& matrix, float factor);
 
@@ -24,10 +25,10 @@ Matrix4 perspective(Matrix4 const& matrix, float fov_y, float aspect, float z_ne
 
 struct Transform {
     Vector3 position {};
-    // radians
     Vector3 rotation {};
     Vector3 scaling { 1, 1, 1 };
 
+    // TODO: Maybe this should be calculated as the transforms are applied?
     Matrix4 matrix() {
         Matrix4 model { 1 };
 

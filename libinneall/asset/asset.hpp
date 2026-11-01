@@ -23,6 +23,7 @@ Error load_file(Arena* arena, ByteSpan& file_data, StringView path);
 Error load_text_file(Arena& arena, ByteSpan& file_data, StringView path);
 Error load_image(Arena& arena, ppm::Image& image, StringView path);
 Error load_texture(Arena& arena, Texture& texture, StringView path, bool flip_vertically);
+Error load_font_atlas(Arena* arena, Texture* atlas, StringView path);
 Error load_cubemap(Arena& arena, Cubemap& cubemap, StringView path, bool flip_vertically);
 Error load_shader(Arena& perm_arena, Arena& scratch_arena, ShaderProgram& shader_program, StringView vertex_shader_path,
     StringView fragment_shader_path);

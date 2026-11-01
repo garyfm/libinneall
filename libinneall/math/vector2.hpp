@@ -13,7 +13,10 @@ struct Vector2 {
             float x;
             float y;
         };
-
+        struct {
+            float u;
+            float v;
+        };
         float elements[2];
     };
 

@@ -40,7 +40,7 @@ static float g_delta_time = 0;
 static float g_last_frame_time = 0;
 
 static inl::CameraInitialSettings camera_settings {
-    .position = { 0.0f, 0.0f, 3.0f },
+    .position = { 20.0f, 0.0f, 3.0f },
     .world_up = { 0.0f, 1.0f, 0.0f },
     .front = { 0.0f, 0.0f, -1.0f },
     .yaw = -90.0f,
@@ -134,13 +134,20 @@ int main(int argc, char* argv[]) {
     vert_shader_path = assets_path.overwrite("/debug.vert.glsl", shader_path_root_pos);
     frag_shader_path = assets_path.overwrite("/debug.frag.glsl", shader_path_root_pos);
     error = load_shader(main_arena, scratch_arena, shader_program_debug, vert_shader_path, frag_shader_path);
-    inl_assert(error == Error::Ok, "Failed to load shader lighting");
+    inl_assert(error == Error::Ok, "Failed to load shader debug");
 
     ShaderProgram shader_program_skybox {};
     vert_shader_path = assets_path.overwrite("/skybox.vert.glsl", shader_path_root_pos);
     frag_shader_path = assets_path.overwrite("/skybox.frag.glsl", shader_path_root_pos);
     error = load_shader(main_arena, scratch_arena, shader_program_skybox, vert_shader_path, frag_shader_path);
-    inl_assert(error == Error::Ok, "Failed to load shader lighting");
+    inl_assert(error == Error::Ok, "Failed to load shader skybox");
+
+    ShaderProgram shader_program_text {};
+    vert_shader_path = assets_path.overwrite("/text.vert.glsl", shader_path_root_pos);
+    frag_shader_path = assets_path.overwrite("/text.frag.glsl", shader_path_root_pos);
+    error = load_shader(main_arena, scratch_arena, shader_program_text, vert_shader_path, frag_shader_path);
+    inl_assert(error == Error::Ok, "Failed to load shader text");
+
     scratch_arena.reset();
 
     AssetStore asset_store {};
@@ -261,6 +268,24 @@ int main(int argc, char* argv[]) {
 
     renderer.set_debug_shader(shader_program_debug);
     renderer.set_skybox_shader(shader_program_skybox);
+    renderer.set_text_shader(shader_program_text);
+
+    Texture texture_font {};
+    error = load_font_atlas(&main_arena, &texture_font, "assets/font/charmap-oldschool_white.ppm");
+    inl_assert(error == Error::Ok, "Failed to create font");
+    Transform transform_font {};
+    transform_font.scaling = { 1.0f, 1.0f, 1.0f };
+    transform_font.rotation = {};
+    transform_font.position = { 20, 0, 0 };
+
+    FontDescriptor font {};
+    font.atlas_width = 128;
+    font.atlas_height = 64;
+    font.atlas_rows = 18;
+    font.atlas_cols = 6;
+    font.glyph_border = 1;
+    font.glyph_width = 5;
+    font.glyph_height = 7;
 
     while (!platform::window_should_exit(platform)) {
         float current_frame_time = platform::elapsed_time(platform);
@@ -286,7 +311,10 @@ int main(int argc, char* argv[]) {
         }
 
         // Ground
-        renderer.draw_debug_quad(transform_ground.matrix(), { 0.1f, 0.1f, 0.1f });
+        renderer.draw_debug_quad(transform_ground.matrix(), { 0.3f, 0.3f, 0.3f });
+
+        Matrix4 tmp = transform_font.matrix();
+        renderer.draw_glyph(&texture_font, &font, &tmp, 'A');
 
         platform::gfx_swap_buffers(platform);
         platform::window_process_events(platform);

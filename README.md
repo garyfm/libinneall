@@ -28,9 +28,12 @@ meson test -C build -v
 ## TODO
 
 Up next:
-- Normal Maps
 - Instancing
 - Render text
+
+
+- Add RHI
+- Rework to use a single vertex buffer
 
 Stage 1 - Draw scene
 - [x] Setup shader compilation
@@ -61,8 +64,8 @@ Stage 4 - Advanced OpenGL
 - [x] CubeMaps
 
 Implement when needed:
+- [x] Normal Maps
 - [ ] Instancing
-- [ ] Normal Maps
 - [ ] Anti-Aliasing
 
 Misc:
@@ -101,3 +104,5 @@ Platform layer:
 - [x] Time
 - [x] Remove GLAD
 - [x] Memory
+
+

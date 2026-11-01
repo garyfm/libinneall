@@ -172,6 +172,61 @@ void Renderer::draw_debug_textured_quad(const Matrix4& model_matrix, Texture& te
     texture.unbind();
 }
 
+void Renderer::draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, char glyph) {
+    const float glyph_width_border = font->glyph_width + font->glyph_border * 2;
+    const float glyph_height_border = font->glyph_height + font->glyph_border * 2;
+
+    size_t char_index = (size_t)glyph - (size_t)' ';
+    size_t char_index_x { char_index };
+    if (char_index >= font->atlas_rows) {
+        char_index_x = char_index % (font->atlas_rows * (char_index / font->atlas_rows));
+    }
+    size_t char_index_y = char_index / font->atlas_rows;
+
+    Vector2 u0v0 {
+        (float(char_index_x) * glyph_width_border) / font->atlas_width,
+        (font->atlas_height - (glyph_height_border * (float(char_index_y) + 1))) / font->atlas_height,
+
+    };
+    Vector2 u1v1 {
+        u0v0.u + (glyph_width_border / font->atlas_width),
+        u0v0.v + (glyph_height_border / font->atlas_height),
+    };
+
+    Array<VertexData, 36> quad_vertices { {
+        // triangle 1
+        { { -0.5f, -0.5f, 0.0f }, { u0v0.u, u0v0.v }, {}, {}, {} },
+        { { 0.5f, -0.5f, 0.0f }, { u1v1.u, u0v0.v }, {}, {}, {} },
+        { { 0.5f, 0.5f, 0.0f }, { u1v1.u, u1v1.v }, {}, {}, {} },
+
+        // triangle 2
+        { { 0.5f, 0.5f, 0.0f }, { u1v1.u, u1v1.v }, {}, {}, {} },
+        { { -0.5f, 0.5f, 0.0f }, { u0v0.u, u1v1.v }, {}, {}, {} },
+        { { -0.5f, -0.5f, 0.0f }, { u0v0.u, u0v0.v }, {}, {}, {} },
+    } };
+
+    MeshData mesh_data { { quad_vertices.begin(), quad_vertices.end() }, {} };
+    Mesh mesh {};
+    Error error = Mesh::create(mesh, mesh_data);
+    inl_assert(error == Error::Ok, "Failed to create mesh");
+
+    // TODO: Draw text
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    m_text_shader->use();
+    atlas->bind(static_cast<GLuint>(TextureUnit::Albedo));
+    set_uniform(*m_text_shader, "u_map_albedo", atlas->unit());
+    set_uniform(*m_text_shader, "u_model", *model_matrix);
+    set_uniform(*m_text_shader, "u_color", Vector3 { 1.0f, 0.0f, 1.0f });
+
+    mesh.bind();
+    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(mesh.vertext_count()));
+    mesh.unbind();
+
+    atlas->unbind();
+    glDisable(GL_BLEND);
+}
+
 void Renderer::draw_skybox(Cubemap& skybox) {
     inl_assert(m_created, "Invalid Renderer");
     inl_assert(m_skybox_shader != nullptr, "skybox shader not set");

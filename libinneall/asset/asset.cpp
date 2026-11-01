@@ -99,6 +99,22 @@ Error load_texture(Arena& arena, Texture& texture, StringView path, bool flip_ve
     return Error::Ok;
 }
 
+Error load_font_atlas(Arena* arena, Texture* atlas, StringView path) {
+    log_info("Loading texture: %s", path.data());
+
+    ppm::Image image {};
+    TRY(load_image(*arena, image, path));
+
+    TRY(Texture::create(*atlas, image.width, image.height, 3, image.pixel_data.data()));
+
+    glTextureParameteri(atlas->handle(), GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(atlas->handle(), GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(atlas->handle(), GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTextureParameteri(atlas->handle(), GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    return Error::Ok;
+}
+
 Error load_cubemap(Arena& arena, Cubemap& cubemap, StringView path, bool flip_vertically) {
     Array<ppm::Image, 6> cubemap_data {};
 

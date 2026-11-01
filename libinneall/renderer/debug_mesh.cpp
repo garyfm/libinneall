@@ -20,7 +20,7 @@ Mesh* debug_mesh_triangle() {
 }
 
 Mesh* debug_mesh_quad() {
-    static Array<VertexData, 36> debug_quad_vertices { {
+    static Array<VertexData, 6> debug_quad_vertices { {
         // triangle 1
         { { -0.5f, -0.5f, 0.0f }, { { 0.0f, 0.0f } }, {}, {}, {} },
         { { 0.5f, -0.5f, 0.0f }, { { 1.0f, 0.0f } }, {}, {}, {} },

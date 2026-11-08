@@ -104,7 +104,7 @@ GLuint ShaderProgram::uniform_location(StringView name) const {
         // NOTE: if a uniform isnt used in a shader, it wont be found by retrieve uniforms.
         // So you may end up here
         log_error("Failed to find uniform: " FMT_SV, FMT_SV_ARGS(name));
-        // inl_assert(false, "Failed to find uniform");
+        inl_assert(false, "Failed to find uniform");
         return 0;
     }
 

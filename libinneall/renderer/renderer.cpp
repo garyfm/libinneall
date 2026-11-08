@@ -172,10 +172,8 @@ void Renderer::draw_debug_textured_quad(const Matrix4& model_matrix, Texture& te
     texture.unbind();
 }
 
-void Renderer::draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, char glyph) {
-    const float glyph_width_border = font->glyph_width + font->glyph_border * 2;
-    const float glyph_height_border = font->glyph_height + font->glyph_border * 2;
-
+void Renderer::draw_glyph(
+    Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, Vector3 color, char glyph) {
     size_t char_index = (size_t)glyph - (size_t)' ';
     size_t char_index_x { char_index };
     if (char_index >= font->atlas_rows) {
@@ -183,14 +181,22 @@ void Renderer::draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 co
     }
     size_t char_index_y = char_index / font->atlas_rows;
 
-    Vector2 u0v0 {
-        (float(char_index_x) * glyph_width_border) / font->atlas_width,
-        (font->atlas_height - (glyph_height_border * (float(char_index_y) + 1))) / font->atlas_height,
+    //  Glyph with border to account for the border around each glyph when indexing in to bitmap
+    const size_t glyph_width_border = font->glyph_width + font->glyph_border * 2;
+    const size_t glyph_height_border = font->glyph_height + font->glyph_border * 2;
 
+    // Remove the border
+    size_t glyph_x = (char_index_x * glyph_width_border) + font->glyph_border;
+    size_t glyph_y = font->atlas_height - (glyph_height_border * (char_index_y + 1)) + font->glyph_border;
+
+    Vector2 u0v0 {
+        static_cast<float>(glyph_x) / static_cast<float>(font->atlas_width),
+        static_cast<float>(glyph_y) / static_cast<float>(font->atlas_height),
     };
+
     Vector2 u1v1 {
-        u0v0.u + (glyph_width_border / font->atlas_width),
-        u0v0.v + (glyph_height_border / font->atlas_height),
+        static_cast<float>(glyph_x + font->glyph_width) / static_cast<float>(font->atlas_width),
+        static_cast<float>(glyph_y + font->glyph_height) / static_cast<float>(font->atlas_height),
     };
 
     Array<VertexData, 36> quad_vertices { {
@@ -210,14 +216,13 @@ void Renderer::draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 co
     Error error = Mesh::create(mesh, mesh_data);
     inl_assert(error == Error::Ok, "Failed to create mesh");
 
-    // TODO: Draw text
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     m_text_shader->use();
     atlas->bind(static_cast<GLuint>(TextureUnit::Albedo));
     set_uniform(*m_text_shader, "u_map_albedo", atlas->unit());
     set_uniform(*m_text_shader, "u_model", *model_matrix);
-    set_uniform(*m_text_shader, "u_color", Vector3 { 1.0f, 0.0f, 1.0f });
+    set_uniform(*m_text_shader, "u_color", color);
 
     mesh.bind();
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(mesh.vertext_count()));
@@ -225,6 +230,19 @@ void Renderer::draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 co
 
     atlas->unbind();
     glDisable(GL_BLEND);
+}
+
+void Renderer::draw_text(
+    Texture* atlas, FontDescriptor const* font, Transform* transform, Vector3 color, StringView text) {
+
+    Transform transform_org { *transform };
+    for (size_t i = 0; i < text.size(); ++i) {
+        Matrix4 tmp = transform_org.matrix();
+        draw_glyph(atlas, font, &tmp, color, text[i]);
+
+        // TODO: This is hardcoded. It should be based on the size of the quad used to render a glyph
+        transform_org.position.x += 1.2f;
+    }
 }
 
 void Renderer::draw_skybox(Cubemap& skybox) {

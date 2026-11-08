@@ -13,14 +13,14 @@ namespace inl {
 
 // TODO: This should live somewhere else
 struct FontDescriptor {
-    float atlas_width;
-    float atlas_height;
+    size_t atlas_width;
+    size_t atlas_height;
     size_t atlas_rows;
     size_t atlas_cols;
 
-    float glyph_border;
-    float glyph_width;
-    float glyph_height;
+    size_t glyph_border;
+    size_t glyph_width;
+    size_t glyph_height;
 };
 
 struct RenderView {
@@ -50,7 +50,8 @@ public:
     void set_text_shader(ShaderProgram& shader) { m_text_shader = &shader; };
 
     // TODO: All of these function should live outside the render and take a rendere as an input
-    void draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, char glyph);
+    void draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, Vector3 color, char glyph);
+    void draw_text(Texture* atlas, FontDescriptor const* font, Transform* transform, Vector3 color, StringView text);
     void draw_debug_mesh(Mesh& mesh, const Matrix4& model_matrix, const Vector3& color);
     void draw_debug_triangle(const Matrix4& model_matrix, const Vector3& color);
     void draw_debug_quad(const Matrix4& model_matrix, const Vector3& color);

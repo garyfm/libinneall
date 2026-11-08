@@ -7,6 +7,8 @@
 
 namespace inl {
 
+// TODO: Rework to use Transform
+
 Vector3 scale(Vector3 const& vector, Vector3 const& factors);
 Vector3 scale(Vector3 const& vector, float factor);
 // TODO: These copy a 16 byte array on return. Fix this

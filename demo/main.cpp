@@ -313,8 +313,7 @@ int main(int argc, char* argv[]) {
         // Ground
         renderer.draw_debug_quad(transform_ground.matrix(), { 0.3f, 0.3f, 0.3f });
 
-        Matrix4 tmp = transform_font.matrix();
-        renderer.draw_glyph(&texture_font, &font, &tmp, 'A');
+        renderer.draw_text(&texture_font, &font, &transform_font, Vector3 { 0.5f, 0.0f, 1.0f }, "Hello Laura :^)");
 
         platform::gfx_swap_buffers(platform);
         platform::window_process_events(platform);

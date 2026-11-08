@@ -27,13 +27,9 @@ meson test -C build -v
 
 ## TODO
 
-Up next:
-- Instancing
-- Render text
-
-
-- Add RHI
-- Rework to use a single vertex buffer
+- [x] Render text
+- [ ] Add RHI
+- [ ] Rework to use a single vertex buffer
 
 Stage 1 - Draw scene
 - [x] Setup shader compilation

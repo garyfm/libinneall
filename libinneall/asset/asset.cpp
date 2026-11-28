@@ -12,7 +12,7 @@ Error load_file(Arena& arena, ByteSpan& file_data, StringView path) {
     FILE* file = fopen(path.data(), "rb");
 
     if (!file) {
-        log_error("Failed to open file: %.*s", path.size(), path.data());
+        log_error("Failed to open file: %.*s", FMT_SV_ARGS(path));
         return Error::AssetFailedToOpenFile;
     }
 
@@ -66,7 +66,7 @@ Error load_image(Arena& arena, ppm::Image& image, StringView path) {
     TRY(load_file(arena, raw_image_data, path));
     TRY(ppm::load(image, raw_image_data));
 
-    log_debug("PPM image: f:%d, w:%d, h:%d, v:%d size:%d", static_cast<int32_t>(image.format), image.width,
+    log_debug("PPM image: f:%d, w:%ld, h:%ld, v:%d size:%ld", static_cast<int32_t>(image.format), image.width,
         image.height, image.max_value, image.pixel_data.size());
 
     return Error::Ok;

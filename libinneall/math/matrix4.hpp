@@ -52,6 +52,7 @@ public:
     static Matrix4 create_rotation(float angle_radians, Vector3 const& unit_axis);
     static Matrix4 create_perspective(float fov_y, float aspect, float z_near, float z_far);
     static Matrix4 create_look_at(Vector3 position, Vector3 target, Vector3 up);
+    static Matrix4 create_orthographic(float left, float right, float bottom, float top, float near, float far);
 
     Span<float const> elements() const { return { m_elements.data(), m_elements.size() }; };
     float element(size_t row, size_t col) const { return m_elements[(col * 4) + row]; };

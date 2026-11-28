@@ -3,22 +3,12 @@
 layout (location = 0) in vec3 a_pos;
 layout (location = 1) in vec2 a_uv;
 
-layout (std140, binding = 0) uniform RenderView {
-    mat4 u_view;
-    mat4 u_projection;
-    vec3 u_view_pos;
-};
+out vec2 o_uv;
 
-uniform mat4 u_model;
-
-out VS_OUT {
-    vec3 frag_pos;
-    vec3 normal;
-    vec2 uv;
-} o_vertex;
+uniform mat4 u_projection;
 
 void main()
 {
-    gl_Position = u_projection * u_view * u_model * vec4(a_pos, 1.0);
-    o_vertex.uv = a_uv;
+    gl_Position = u_projection * vec4(a_pos, 1.0);
+    o_uv = a_uv;
 }

@@ -313,7 +313,9 @@ int main(int argc, char* argv[]) {
         // Ground
         renderer.draw_debug_quad(transform_ground.matrix(), { 0.3f, 0.3f, 0.3f });
 
-        renderer.draw_text(&texture_font, &font, &transform_font, Vector3 { 0.5f, 0.0f, 1.0f }, "Hello Laura :^)");
+        Matrix4 ortho_proj = Matrix4::create_orthographic(0, (float)platform.width, 0, (float)platform.height, -1, 1);
+        renderer.draw_text(
+            &texture_font, &font, &ortho_proj, Vector2 { 10, 10 }, 5, Vector3 { 0.5f, 0.0f, 1.0f }, "Hello Laura :^)");
 
         platform::gfx_swap_buffers(platform);
         platform::window_process_events(platform);

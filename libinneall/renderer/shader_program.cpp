@@ -23,8 +23,7 @@ inl::Error link_shader_program(
 
         glGetProgramInfoLog(shader_program.handle(), inl::MAX_OPENGL_INFO_LOG_SIZE, &info_log_size, info_log.data());
         info_log.resize(info_log_size);
-        log_error("Error compiling shader id %s: %s", shader_program.handle(),
-            inl::StringView { info_log.data(), info_log.size() });
+        log_error("Error compiling shader id %u: " FMT_SV, shader_program.handle(), FMT_SV_ARGS(info_log));
         return inl::Error::RendererShaderProgramFailedToLink;
     }
 

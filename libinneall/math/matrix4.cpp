@@ -263,6 +263,29 @@ Matrix4 Matrix4::create_perspective(float fov_y, float aspect, float z_near, flo
     return perspecitve;
 }
 
+Matrix4 Matrix4::create_orthographic(float left, float right, float bottom, float top, float near, float far) {
+
+    const Matrix4 perspecitve { {
+        2 / (right - left),
+        0,
+        0,
+        0,
+        0,
+        2 / (top - bottom),
+        0,
+        0,
+        0,
+        0,
+        -2 / (far - near),
+        0,
+        -(right + left) / (right - left),
+        -(top + bottom) / (top - bottom),
+        -(far + near) / (far - near),
+        1,
+    } };
+    return perspecitve;
+}
+
 Matrix4 Matrix4::create_look_at(Vector3 position, Vector3 target, Vector3 world_up) {
 
     const Vector3 direction { normalise(position - target) };

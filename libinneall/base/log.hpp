@@ -30,6 +30,8 @@ constexpr StringView get_module_name(StringView filename) {
     return filename.substr(*slash_pos + 1, *dot_pos - *slash_pos - 1);
 }
 
+// NEXT: Enable this
+//__attribute__((format(printf, 4, 5)))
 void log(char const* filename, size_t line, LogLevel lvl, char const* fmt, ...);
 
 } // namespace inl

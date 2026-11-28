@@ -64,7 +64,7 @@ Error ShaderStage::create(ShaderStage& shader_stage, ShaderType type, StringView
         return Error::RendererShaderStageFailedToCompile;
     }
 
-    log_info("Created shader stage id {}", shader_stage.m_handle.get());
+    log_info("Created shader stage id: %u", shader_stage.m_handle.get());
 
     return Error::Ok;
 }

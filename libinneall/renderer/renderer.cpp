@@ -172,8 +172,8 @@ void Renderer::draw_debug_textured_quad(const Matrix4& model_matrix, Texture& te
     texture.unbind();
 }
 
-void Renderer::draw_glyph(
-    Texture* atlas, FontDescriptor const* font, Matrix4 const* model_matrix, Vector3 color, char glyph) {
+void Renderer::draw_glyph(Texture* atlas, FontDescriptor const* font, Matrix4 const* projection, Vector2 pos,
+    float scale, Vector3 color, char glyph) {
     size_t char_index = (size_t)glyph - (size_t)' ';
     size_t char_index_x { char_index };
     if (char_index >= font->atlas_rows) {
@@ -199,16 +199,20 @@ void Renderer::draw_glyph(
         static_cast<float>(glyph_y + font->glyph_height) / static_cast<float>(font->atlas_height),
     };
 
+    const float w = static_cast<float>(font->glyph_width) * scale;
+    const float h = static_cast<float>(font->glyph_height) * scale;
+
+    // Screen Space corrdinates (top-left 0, 0)
     Array<VertexData, 36> quad_vertices { {
         // triangle 1
-        { { -0.5f, -0.5f, 0.0f }, { u0v0.u, u0v0.v }, {}, {}, {} },
-        { { 0.5f, -0.5f, 0.0f }, { u1v1.u, u0v0.v }, {}, {}, {} },
-        { { 0.5f, 0.5f, 0.0f }, { u1v1.u, u1v1.v }, {}, {}, {} },
+        { { pos.x, pos.y + h, 0.0f }, { u0v0.u, u1v1.v }, {}, {}, {} },
+        { { pos.x + w, pos.y + h, 0.0f }, { u1v1.u, u1v1.v }, {}, {}, {} },
+        { { pos.x + w, pos.y, 0.0f }, { u1v1.u, u0v0.v }, {}, {}, {} },
 
         // triangle 2
-        { { 0.5f, 0.5f, 0.0f }, { u1v1.u, u1v1.v }, {}, {}, {} },
-        { { -0.5f, 0.5f, 0.0f }, { u0v0.u, u1v1.v }, {}, {}, {} },
-        { { -0.5f, -0.5f, 0.0f }, { u0v0.u, u0v0.v }, {}, {}, {} },
+        { { pos.x + w, pos.y, 0.0f }, { u1v1.u, u0v0.v }, {}, {}, {} },
+        { { pos.x, pos.y, 0.0f }, { u0v0.u, u0v0.v }, {}, {}, {} },
+        { { pos.x, pos.y + h, 0.0f }, { u0v0.u, u1v1.v }, {}, {}, {} },
     } };
 
     MeshData mesh_data { { quad_vertices.begin(), quad_vertices.end() }, {} };
@@ -221,8 +225,8 @@ void Renderer::draw_glyph(
     m_text_shader->use();
     atlas->bind(static_cast<GLuint>(TextureUnit::Albedo));
     set_uniform(*m_text_shader, "u_map_albedo", atlas->unit());
-    set_uniform(*m_text_shader, "u_model", *model_matrix);
     set_uniform(*m_text_shader, "u_color", color);
+    set_uniform(*m_text_shader, "u_projection", *projection);
 
     mesh.bind();
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(mesh.vertext_count()));
@@ -232,16 +236,13 @@ void Renderer::draw_glyph(
     glDisable(GL_BLEND);
 }
 
-void Renderer::draw_text(
-    Texture* atlas, FontDescriptor const* font, Transform* transform, Vector3 color, StringView text) {
+void Renderer::draw_text(Texture* atlas, FontDescriptor const* font, Matrix4 const* projection, Vector2 pos,
+    float scale, Vector3 color, StringView text) {
 
-    Transform transform_org { *transform };
     for (size_t i = 0; i < text.size(); ++i) {
-        Matrix4 tmp = transform_org.matrix();
-        draw_glyph(atlas, font, &tmp, color, text[i]);
+        draw_glyph(atlas, font, projection, pos, scale, color, text[i]);
 
-        // TODO: This is hardcoded. It should be based on the size of the quad used to render a glyph
-        transform_org.position.x += 1.2f;
+        pos.x += static_cast<float>(font->glyph_width + font->glyph_border) * scale;
     }
 }
 
@@ -263,5 +264,4 @@ void Renderer::draw_skybox(Cubemap& skybox) {
 
     glDepthMask(GL_TRUE);
 }
-
 }

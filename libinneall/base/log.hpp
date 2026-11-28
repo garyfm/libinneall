@@ -4,7 +4,7 @@
 #include <libinneall/base/string_view.hpp>
 
 #define FMT_SV "%.*s"
-#define FMT_SV_ARGS(sv) sv.size(), sv.data()
+#define FMT_SV_ARGS(sv) (int)(sv.size()), sv.data()
 
 #define FMT_VEC3 "%f, %f, %f"
 #define FMT_VEC3_ARGS(vec) vec.x, vec.y, vec.z
@@ -30,9 +30,7 @@ constexpr StringView get_module_name(StringView filename) {
     return filename.substr(*slash_pos + 1, *dot_pos - *slash_pos - 1);
 }
 
-// NEXT: Enable this
-//__attribute__((format(printf, 4, 5)))
-void log(char const* filename, size_t line, LogLevel lvl, char const* fmt, ...);
+__attribute__((format(printf, 4, 5))) void log(char const* filename, size_t line, LogLevel lvl, char const* fmt, ...);
 
 } // namespace inl
 

@@ -195,8 +195,8 @@ int main(int argc, char* argv[]) {
     inl_assert(error == Error::Ok, "Failed to load skybox");
     scratch_arena.reset();
 
-    log_debug("Main arena highwater mark: %uKB", main_arena.highwater_mark() / KB);
-    log_debug("Scratch arena highwater mark: %uMB", scratch_arena.highwater_mark() / MB);
+    log_debug("Main arena highwater mark: %luKB", main_arena.highwater_mark() / KB);
+    log_debug("Scratch arena highwater mark: %luMB", scratch_arena.highwater_mark() / MB);
 
     [[maybe_unused]] LightDirectional light_directional {
         .dir = { -0.2f, -1.0f, -0.3f },
@@ -314,6 +314,8 @@ int main(int argc, char* argv[]) {
         renderer.draw_debug_quad(transform_ground.matrix(), { 0.3f, 0.3f, 0.3f });
 
         Matrix4 ortho_proj = Matrix4::create_orthographic(0, (float)platform.width, 0, (float)platform.height, -1, 1);
+        renderer.draw_text(&texture_font, &font, &ortho_proj, Vector2 { 340, 580 }, 1.5, Vector3 { 1.0f, 1.0f, 1.0f },
+            "libinneal demo");
         renderer.draw_text(
             &texture_font, &font, &ortho_proj, Vector2 { 10, 10 }, 5, Vector3 { 0.5f, 0.0f, 1.0f }, "Hello Laura :^)");
 

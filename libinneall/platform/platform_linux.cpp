@@ -542,7 +542,7 @@ Error create(Platform& platform, StringView title, uint32_t width, uint32_t heig
 
     clock_gettime(CLOCK_MONOTONIC, &platform.time_start);
 
-    log_debug("Creating window: '%s' %u x %u", title, width, height);
+    log_debug("Creating window: '" FMT_SV "' %u x %u", FMT_SV_ARGS(title), width, height);
 
     platform.width = width;
     platform.height = height;
